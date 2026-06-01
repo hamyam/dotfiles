@@ -1,0 +1,197 @@
+/* ===========================================================================
+ * Gruvbox-dark GTK3 styling — matches foot's palette (bg #1d2021, fg #d5c4a1).
+ * Redefines Adwaita's named colors so every GTK3 app (Thunar included) goes
+ * gruvbox, then adds Thunar-focused refinements at the bottom.
+ * Edit the palette block to retune; everything below references these names.
+ * ======================================================================== */
+
+/* --- gruvbox palette ---------------------------------------------------- */
+@define-color gb_bg0_h #1d2021;   /* hard dark — foot background        */
+@define-color gb_bg0   #282828;   /* default dark                       */
+@define-color gb_bg1   #32302f;
+@define-color gb_bg2   #3c3836;
+@define-color gb_bg3   #504945;
+@define-color gb_bg4   #665c54;
+@define-color gb_fg0   #fbf1c7;
+@define-color gb_fg    #d5c4a1;   /* foot foreground                    */
+@define-color gb_fg1   #ebdbb2;
+@define-color gb_gray  #a89984;
+@define-color gb_red   #cc241d;
+@define-color gb_green #98971a;
+@define-color gb_yellow #d79921;
+@define-color gb_blue  #458588;
+@define-color gb_blue_b #83a598;  /* bright blue — accent               */
+@define-color gb_aqua  #689d6a;
+@define-color gb_orange #d65d0e;
+
+/* --- map onto Adwaita's theme color names ------------------------------- */
+@define-color theme_bg_color        @gb_bg0;
+@define-color theme_fg_color        @gb_fg1;
+@define-color theme_base_color      @gb_bg0;
+@define-color theme_text_color      @gb_fg1;
+@define-color theme_selected_bg_color @gb_blue;
+@define-color theme_selected_fg_color @gb_fg0;
+@define-color insensitive_bg_color  @gb_bg1;
+@define-color insensitive_fg_color  @gb_gray;
+@define-color insensitive_base_color @gb_bg0;
+@define-color borders               @gb_bg0_h;
+@define-color unfocused_borders     @gb_bg0_h;
+@define-color theme_unfocused_bg_color @gb_bg0;
+@define-color theme_unfocused_fg_color @gb_fg;
+@define-color theme_unfocused_base_color @gb_bg0;
+@define-color theme_unfocused_text_color @gb_fg;
+@define-color theme_unfocused_selected_bg_color @gb_bg3;
+@define-color theme_unfocused_selected_fg_color @gb_fg1;
+@define-color warning_color         @gb_yellow;
+@define-color error_color           @gb_red;
+@define-color success_color         @gb_green;
+@define-color wm_bg                 @gb_bg0_h;
+@define-color content_view_bg       @gb_bg0;
+
+/* =========================================================================
+ * Thunar-focused refinements
+ * ====================================================================== */
+
+/* Toolbar / headerbar — a touch lighter than the view, hard-dark border. */
+headerbar,
+.titlebar,
+toolbar,
+.toolbar {
+    background-color: @gb_bg1;
+    color: @gb_fg1;
+    border-color: @gb_bg0_h;
+}
+
+/* Shortcuts side pane — hard-dark, like the foot background, so it reads as
+ * a distinct column from the file view. */
+placessidebar,
+placessidebar list,
+.sidebar,
+.sidebar list,
+treeview.view.sidebar {
+    background-color: @gb_bg0_h;
+    color: @gb_fg;
+}
+placessidebar row:selected,
+.sidebar :selected,
+.sidebar row:selected {
+    background-color: @gb_blue;
+    color: @gb_fg0;
+}
+placessidebar row:hover,
+.sidebar row:hover {
+    background-color: @gb_bg2;
+}
+
+/* File view (detailed list + icon view). */
+treeview.view,
+iconview,
+.view {
+    background-color: @gb_bg0;
+    color: @gb_fg1;
+}
+treeview.view:selected,
+iconview:selected,
+iconview text:selected,
+.view:selected {
+    background-color: @gb_blue;
+    color: @gb_fg0;
+}
+treeview.view:hover,
+iconview:hover {
+    background-color: @gb_bg1;
+}
+/* Column headers in the detailed list view. */
+treeview.view header button {
+    background-color: @gb_bg1;
+    color: @gb_gray;
+    border-color: @gb_bg0_h;
+}
+treeview.view header button:hover {
+    background-color: @gb_bg2;
+    color: @gb_fg1;
+}
+
+/* Path-bar / location buttons. */
+button {
+    background-color: @gb_bg2;
+    color: @gb_fg1;
+    border-color: @gb_bg0_h;
+}
+button:hover {
+    background-color: @gb_bg3;
+}
+button:active,
+button:checked {
+    background-color: @gb_blue;
+    color: @gb_fg0;
+}
+button:disabled {
+    background-color: @gb_bg1;
+    color: @gb_gray;
+}
+
+/* Path / search entry. */
+entry {
+    background-color: @gb_bg0_h;
+    color: @gb_fg1;
+    border-color: @gb_bg3;
+    caret-color: @gb_blue_b;
+}
+entry:focus {
+    border-color: @gb_blue_b;
+}
+entry selection {
+    background-color: @gb_blue;
+    color: @gb_fg0;
+}
+
+/* Menus & right-click context menu. */
+menu,
+.menu,
+popover,
+popover.background {
+    background-color: @gb_bg1;
+    color: @gb_fg1;
+    border: 1px solid @gb_bg0_h;
+}
+menuitem:hover,
+.menu menuitem:hover,
+popover modelbutton:hover {
+    background-color: @gb_blue;
+    color: @gb_fg0;
+}
+
+/* Scrollbars — slim, muted, brighten on hover. */
+scrollbar {
+    background-color: @gb_bg0;
+}
+scrollbar slider {
+    background-color: @gb_bg3;
+    border-radius: 8px;
+    min-width: 8px;
+    min-height: 8px;
+}
+scrollbar slider:hover {
+    background-color: @gb_bg4;
+}
+
+/* Statusbar — muted text. */
+statusbar,
+.statusbar {
+    background-color: @gb_bg1;
+    color: @gb_gray;
+}
+
+/* Progress (copy/move dialogs). */
+progressbar progress {
+    background-color: @gb_blue_b;
+}
+
+/* Tooltips. */
+tooltip,
+tooltip.background {
+    background-color: @gb_bg0_h;
+    color: @gb_fg1;
+    border: 1px solid @gb_bg3;
+}

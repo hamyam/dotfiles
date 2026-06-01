@@ -1,0 +1,9 @@
+# hyprshade auto-schedule. Started by `exec-once = hyprshade auto` in
+# hyprland.conf, which flips shaders on/off at the times below.
+# Berlin coordinates are unnecessary — explicit clock times are used.
+# https://github.com/loqusion/hyprshade
+
+[[shades]]
+name = "blue-light-soft"
+start_time = 20:00:00
+end_time = 06:30:00

@@ -1,0 +1,135 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "spacing": 6,
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/submap",
+        "idle_inhibitor",
+        "custom/shade"
+    ],
+    "modules-center": [
+        "hyprland/window"
+    ],
+    "modules-right": [
+        "mpris",
+        "tray",
+        "pulseaudio",
+        "bluetooth",
+        "network",
+        "cpu",
+        "memory",
+        "disk",
+        "clock",
+        "custom/power"
+    ],
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch workspace e+1",
+        "on-scroll-down": "hyprctl dispatch workspace e-1",
+        "sort-by-number": true
+    },
+    "hyprland/window": {
+        "max-length": 60,
+        "separate-outputs": true
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰅷"
+        },
+        "tooltip-format-activated": "Keep-awake ON (idle inhibited)",
+        "tooltip-format-deactivated": "Keep-awake off"
+    },
+    "custom/shade": {
+        "exec": "/home/jradix/00_applications/helper_scripts/nightshade.sh status",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 8,
+        "on-click": "/home/jradix/00_applications/helper_scripts/nightshade.sh toggle"
+    },
+    "mpris": {
+        "format": "  {dynamic}",
+        "format-paused": "  <i>{dynamic}</i>",
+        "dynamic-len": 40,
+        "on-click": "playerctl play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous",
+        "on-click-right": "playerctl stop"
+    },
+    "clock": {
+        "format": "{:%a %d %b  %H:%M}",
+        "format-alt": "up {:%H:%M}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "on-scroll": 1
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+    "cpu": {
+        "format": "  {usage}%",
+        "interval": 2,
+        "on-click": "foot -a htop htop"
+    },
+    "memory": {
+        "format": "󰍛  {percentage}%",
+        "interval": 5,
+        "tooltip-format": "{used:0.1f}G / {total:0.1f}G",
+        "on-click": "foot -a htop htop"
+    },
+    "disk": {
+        "path": "/",
+        "format": "󰋊  {percentage_used}%",
+        "interval": 30,
+        "tooltip-format": "{used} used / {total}  ({free} free) on {path}",
+        "on-click": "thunar /"
+    },
+    "network": {
+        "format-wifi": "  {essid}",
+        "format-ethernet": "󰈀  {ipaddr}",
+        "format-disconnected": "󰖪  off",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "on-click": "foot -a nmtui nmtui",
+        "on-click-right": "nm-connection-editor"
+    },
+    "bluetooth": {
+        "format": "󰂰",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂰  {num_connections}",
+        "tooltip-format": "{controller_alias}",
+        "tooltip-format-connected": "{controller_alias}\n{device_enumerate}",
+        "on-click": "blueman-manager"
+    },
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "  muted",
+        "format-icons": {
+            "default": [
+                "",
+                "",
+                ""
+            ]
+        },
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "pavucontrol",
+        "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+    },
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip-format": "Power menu",
+        "on-click": "~/.config/waybar/scripts/power-menu.sh"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    }
+}

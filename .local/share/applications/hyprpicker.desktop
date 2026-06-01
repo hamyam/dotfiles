@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Color Picker
+Comment=Pick a color from the screen and copy it to the clipboard
+Exec=setsid -f /home/jradix/00_applications/helper_scripts/colorpicker.sh hex
+Icon=hyprpicker
+Terminal=false
+Categories=Graphics;
+Keywords=color;picker;hex;rgb;eyedropper;hyprpicker;clipboard;
+StartupNotify=false
+
+Actions=Hex;Rgb;Hsl;
+
+[Desktop Action Hex]
+Name=Pick as HEX
+Exec=setsid -f /home/jradix/00_applications/helper_scripts/colorpicker.sh hex
+
+[Desktop Action Rgb]
+Name=Pick as RGB
+Exec=setsid -f /home/jradix/00_applications/helper_scripts/colorpicker.sh rgb
+
+[Desktop Action Hsl]
+Name=Pick as HSL
+Exec=setsid -f /home/jradix/00_applications/helper_scripts/colorpicker.sh hsl

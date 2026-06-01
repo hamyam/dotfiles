@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Comment=Take a screenshot (region, window, or full screen)
+Exec=/home/jradix/00_applications/helper_scripts/screenshot.sh menu
+Icon=org.flameshot.Flameshot
+Terminal=false
+Categories=Graphics;
+Keywords=screenshot;capture;screen;grab;hyprshot;
+StartupNotify=false
+
+Actions=Region;Window;Full;
+
+[Desktop Action Region]
+Name=Capture Region
+Exec=/home/jradix/00_applications/helper_scripts/screenshot.sh region
+
+[Desktop Action Window]
+Name=Capture Window
+Exec=/home/jradix/00_applications/helper_scripts/screenshot.sh window
+
+[Desktop Action Full]
+Name=Capture Full Screen
+Exec=/home/jradix/00_applications/helper_scripts/screenshot.sh full

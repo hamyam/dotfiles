@@ -174,3 +174,27 @@ After rebooting into Hyprland from greetd, confirm:
 - [ ] cursor is `Sunset-cursors-gruvbox`; GTK apps (Thunar) are gruvbox-themed
 
 See `~/.config/hypr/CHEATSHEET.md` for the full keybind reference.
+
+---
+
+## 9. Helper scripts reference
+
+All live in `~/00_applications/helper_scripts/` and are wired into `hyprland.conf`
+keybinds / `exec-once` (and a couple of `.desktop` entries). Most take a subcommand;
+the **default** (no arg) is in **bold**.
+
+| Script | Bound to | Subcommands | Notes |
+|---|---|---|---|
+| `fuzzel-launcher.sh` | `Alt+Space` | **`drun`**, `run` | App launcher (drun) or any-PATH-binary (dmenu-style). Replaces rofi-launcher. |
+| `fuzzel-clipboard.sh` | `$mod+V` | **`pick`**, `wipe` | cliphist front-end. Store daemons run from `exec-once`. |
+| `fuzzel-windows.sh` | `$mod+W` | — | Jump to any open window across all monitors/workspaces. |
+| `fuzzel-pass.sh` | `$mod+P` | — | `pass(1)` menu: pick entry → action (autotype/type/copy/open/show). Needs `pass`, `gpg`, `wtype`. |
+| `nightshade.sh` | `$mod+N`, waybar | **`toggle`**, `status` | Blue-light filter via hyprshade. `status` emits waybar JSON. Schedule in `hyprshade.toml`. |
+| `screenshot.sh` | `Print` / `Shift+Print` / `Ctrl+Print` | **`region`**, `window`, `full` | Wraps `hyprshot`; pins an explicit save dir (see below). |
+| `set-wallpaper.sh` | `exec-once` | `[path]` | Applies wallpaper over hyprpaper IPC. Uses `$1`, else `$WALLPAPER` env. |
+| `colorpicker.sh` | `hyprpicker.desktop` | `[hex\|rgb\|hsl\|hsv\|cmyk]` | hyprpicker → `wl-copy`. Launched via `setsid -f` so the clipboard daemon survives. |
+
+**Per-machine gotcha:** `screenshot.sh` pins its own save directory because
+`XDG_PICTURES_DIR` is unset on this setup (no `~/.config/user-dirs.dirs`, which is
+git-ignored). Either keep that pinned dir or create `user-dirs.dirs` on the new
+machine, or `hyprshot` dumps screenshots straight into `$HOME`.

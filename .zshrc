@@ -146,5 +146,22 @@ eval "$(pyenv init - zsh)"
 export PATH="$HOME/.applications/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
 export SVDIR=$HOME/.config/sv
+export EDITOR=nvim
 
 eval "$(atuin init zsh --disable-up-arrow)"
+
+# Run timetracker morning check after PATH is fully set up
+_ftime_login_check
+
+function cd() {
+    if [[ $# -eq 0 ]]; then
+        local dir
+        dir=$(fd --type d --hidden --exclude .git | fzf \
+            --preview 'ls {}' \
+            --preview-window=right:50% \
+            --height=80%)
+        [[ -n "$dir" ]] && builtin cd "$dir"
+    else
+        builtin cd "$@"
+    fi
+}

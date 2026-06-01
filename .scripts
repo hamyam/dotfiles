@@ -18,9 +18,183 @@ favu (){
     echo "$pass" | nmcli connection up fsys-admin-radix --ask 
   }
 favd  (){
-    nmcli connection down fsys-admin-radix
+    nmcli --wait 10 connection down fsys-admin-radix
+    sleep 2
+    sudo sv restart NetworkManager
   }
 
 mg (){
  mv "$1" "$2" && cd "$(dirname "$2")"
 }
+
+# Enhanced tree commands with .gitignore support
+# Unalias if they exist
+unalias tree 2>/dev/null
+unalias treed 2>/dev/null
+
+tree() {
+    local ignore_patterns="venv|__pycache__"
+
+    # Check if .gitignore exists in current directory
+    if [ -f .gitignore ]; then
+        # Parse .gitignore and add patterns
+        # - Skip comments (#)
+        # - Skip empty lines
+        # - Skip negation patterns (!)
+        # - Remove trailing slashes for directory patterns
+        # - Only use simple patterns (no paths with /)
+        local gitignore_patterns=$(grep -v '^#' .gitignore 2>/dev/null | \
+            grep -v '^$' | \
+            grep -v '^!' | \
+            sed 's:/$::' | \
+            grep -v '/' | \
+            tr '\n' '|' | \
+            sed 's/|$//')
+        if [ -n "$gitignore_patterns" ]; then
+            ignore_patterns="${ignore_patterns}|${gitignore_patterns}"
+        fi
+    fi
+
+    # Call actual tree command with combined patterns
+    command tree -I "$ignore_patterns" "$@"
+}
+
+treed() {
+    local ignore_patterns="venv|__pycache__"
+
+    # Check if .gitignore exists in current directory
+    if [ -f .gitignore ]; then
+        # Parse .gitignore and add patterns
+        # - Skip comments (#)
+        # - Skip empty lines
+        # - Skip negation patterns (!)
+        # - Remove trailing slashes for directory patterns
+        # - Only use simple patterns (no paths with /)
+        local gitignore_patterns=$(grep -v '^#' .gitignore 2>/dev/null | \
+            grep -v '^$' | \
+            grep -v '^!' | \
+            sed 's:/$::' | \
+            grep -v '/' | \
+            tr '\n' '|' | \
+            sed 's/|$//')
+        if [ -n "$gitignore_patterns" ]; then
+            ignore_patterns="${ignore_patterns}|${gitignore_patterns}"
+        fi
+    fi
+
+    # Call actual tree command with -d flag and combined patterns
+    command tree -d -I "$ignore_patterns" "$@"
+}
+
+
+# mount/unmount samba share
+
+mnt-fs (){
+    if sudo mount -t cifs //10.2.0.14/friendship /mnt/friendship -o username=radix,password="$(pass fsys/ldap | head -1)",ip=10.2.0.14,sec=ntlmssp; then
+      echo "Mounted //samba -> /mnt/friendship"
+    else
+      echo "Failed to mount //samba"
+      return 1
+    fi
+  }
+umnt-fs (){
+    if sudo umount /mnt/friendship; then
+      echo "Unmounted /mnt/friendship"
+    else
+      echo "Failed to unmount /mnt/friendship"
+      return 1
+    fi
+  }
+
+
+# ─── timetracker safeguards (fstart / fstop) ──────────────────────────────────
+# State file holds two lines:  state=started|stopped   and   date=YYYY-MM-DD
+FTIME_STATE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/ftime_state"
+FTIME_PROMPT_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/ftime_last_prompt"
+
+_ftime_state() {
+    [[ -f $FTIME_STATE_FILE ]] || { echo "stopped"; return; }
+    grep '^state=' "$FTIME_STATE_FILE" 2>/dev/null | cut -d= -f2
+}
+
+_ftime_set_state() {
+    mkdir -p "$(dirname "$FTIME_STATE_FILE")"
+    printf 'state=%s\ndate=%s\n' "$1" "$(date +%Y-%m-%d)" > "$FTIME_STATE_FILE"
+}
+
+# Wrap the real binaries in ~/.applications/bin so state stays in sync
+fstart() {
+    if [[ "$(_ftime_state)" == "started" ]]; then
+        echo "⚠ ftime already 'started' (since $(grep '^date=' "$FTIME_STATE_FILE" 2>/dev/null | cut -d= -f2)). Running anyway..."
+    fi
+    if command fstart "$@"; then
+        _ftime_set_state started
+    fi
+}
+
+fstop() {
+    if [[ "$(_ftime_state)" != "started" ]]; then
+        echo "⚠ ftime is not 'started' — fstop will likely fail. Running anyway..."
+    fi
+    if command fstop "$@"; then
+        _ftime_set_state stopped
+    fi
+}
+
+# Morning login reminder: weekdays only, once per day, on login+interactive shells
+_ftime_login_check() {
+    [[ -o login && -o interactive ]] || return 0
+    local dow=$(date +%u)        # 1=Mon … 7=Sun
+    (( dow >= 6 )) && return 0   # skip Sat/Sun
+    local today=$(date +%Y-%m-%d)
+    [[ -f $FTIME_PROMPT_FILE && "$(<"$FTIME_PROMPT_FILE")" == "$today" ]] && return 0
+    [[ "$(_ftime_state)" == "started" ]] && return 0
+
+    print -P "%F{yellow}⚠ timetracker is not running.%f"
+    local reply
+    read -q "reply?Run fstart now? [Y/n] "
+    echo
+    mkdir -p "$(dirname "$FTIME_PROMPT_FILE")"
+    echo "$today" > "$FTIME_PROMPT_FILE"
+    if [[ -z $reply || $reply == [yY] ]]; then
+        fstart
+    fi
+}
+
+# Shutdown / reboot safeguard: refuse if ftime is still 'started'.
+# Bypass with:  \poweroff   or   command poweroff   (or:  sudo -- poweroff)
+_ftime_guard_shutdown() {
+    local cmd=$1; shift
+    if [[ "$(_ftime_state)" == "started" ]]; then
+        print -P "%F{red}✗ timetracker is still running — refusing to $cmd.%f"
+        echo "  Run:  fstop \"<comment>\"   first."
+        print -r -- "  Bypass: \\$cmd  or  command $cmd"
+        return 1
+    fi
+    command sudo $cmd "$@"
+}
+poweroff() { _ftime_guard_shutdown poweroff "$@" }
+reboot()   { _ftime_guard_shutdown reboot   "$@" }
+halt()     { _ftime_guard_shutdown halt     "$@" }
+shutdown() { _ftime_guard_shutdown shutdown "$@" }
+
+# Intercept `sudo shutdown|reboot|poweroff|halt …` too.
+# Finds the first non-flag arg; if it's a shutdown command, run the guard,
+# which already does `command sudo`. Otherwise pass through to real sudo.
+sudo() {
+    local i=1 arg
+    while (( i <= $# )); do
+        arg=${@[i]}
+        case $arg in
+            -*) ((i++)); continue ;;       # skip sudo flags
+            shutdown|reboot|poweroff|halt)
+                _ftime_guard_shutdown "${@[i,-1]}"
+                return $?
+                ;;
+            *) break ;;                     # some other command
+        esac
+    done
+    command sudo "$@"
+}
+
+

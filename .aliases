@@ -18,3 +18,4 @@ alias p3d=deactivate
 alias aj="nvim ~/01_fsys/03_it/journal/README.md"
 alias repos="cd /home/jannik/01_fsys/01_repos/"
 alias ff="/home/jannik/.applications/bin/fzf-search"
+alias cwd="pwd | clipcopy"
